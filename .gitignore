@@ -1,0 +1,31 @@
+# Gizli anahtarlar — ASLA commit'lenmez
+.env
+.env.*
+!.env.example
+
+# Uretilen RAG index'i (knowledge/ degisince yeniden kurulur)
+storage/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+
+# Sanal ortam
+.venv/
+venv/
+env/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Yerel model onbellegi (HF)
+.cache/

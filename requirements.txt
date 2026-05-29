@@ -1,0 +1,19 @@
+# Web
+fastapi
+uvicorn[standard]
+
+# Ayar
+pydantic
+pydantic-settings
+
+# LLM orkestrasyon (sohbet OpenRouter uzerinden, OpenAI uyumlu)
+langchain
+langchain-openai
+langgraph
+
+# RAG — yalnizca retrieval; LLM kullanilmaz
+llama-index-core
+llama-index-embeddings-huggingface
+
+# Opsiyonel: EMBEDDING_BACKEND=openai secersen
+# llama-index-embeddings-openai

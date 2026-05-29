@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akademik Prompt Geliştirici</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,400..700&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe5;
+    --paper-2:#ece4d6;
+    --ink:#211c17;
+    --ink-soft:#5c5346;
+    --accent:#7a2e2e;
+    --accent-soft:#9c4a44;
+    --line:#cdc2ad;
+    --gold:#a8842c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Spectral',Georgia,serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 80% -10%, rgba(168,132,44,.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(122,46,46,.10), transparent 55%),
+      var(--paper);
+    background-attachment:fixed;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* ince kağıt dokusu */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.035;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:64px 28px 96px}
+  header{text-align:center;margin-bottom:48px;animation:rise .8s ease both}
+  .kicker{
+    font-size:.74rem;letter-spacing:.34em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:14px;
+  }
+  h1{
+    font-family:'Fraunces',serif;font-weight:600;font-size:clamp(2.1rem,6vw,3.2rem);
+    line-height:1.04;letter-spacing:-.01em;
+  }
+  h1 em{font-style:italic;color:var(--accent)}
+  .sub{color:var(--ink-soft);font-size:1.02rem;margin-top:14px;font-style:italic}
+  .rule{width:64px;height:2px;background:var(--accent);margin:22px auto 0;opacity:.7}
+
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:30px 30px 26px;
+    box-shadow:0 1px 0 #fff inset, 0 18px 40px -28px rgba(33,28,23,.6);
+    animation:rise .7s ease both;
+  }
+  .step-tag{
+    font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);
+    font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:10px;
+  }
+  .step-tag::before{content:"";width:22px;height:1px;background:var(--gold)}
+  label.field{display:block;font-size:.82rem;color:var(--ink-soft);margin:0 0 8px;font-weight:600}
+  textarea,input[type=text]{
+    width:100%;font-family:'Spectral',serif;font-size:1.05rem;color:var(--ink);
+    background:rgba(255,255,255,.5);border:1px solid var(--line);border-radius:3px;
+    padding:14px 16px;resize:vertical;transition:border-color .2s, box-shadow .2s;
+  }
+  textarea{min-height:140px;line-height:1.55}
+  textarea:focus,input:focus{outline:none;border-color:var(--accent-soft);
+    box-shadow:0 0 0 3px rgba(122,46,46,.12)}
+  .q{margin-bottom:20px;animation:rise .5s ease both}
+  .q .qtext{font-family:'Fraunces',serif;font-size:1.08rem;margin-bottom:8px}
+  .q .qnum{color:var(--accent);font-weight:600;margin-right:6px}
+
+  .btn{
+    appearance:none;cursor:pointer;font-family:'Fraunces',serif;font-weight:600;
+    font-size:1rem;letter-spacing:.01em;color:var(--paper);background:var(--accent);
+    border:none;border-radius:3px;padding:13px 26px;margin-top:18px;
+    transition:transform .15s, background .2s, box-shadow .2s;
+    box-shadow:0 8px 20px -12px rgba(122,46,46,.9);
+  }
+  .btn:hover{background:var(--accent-soft);transform:translateY(-1px)}
+  .btn:active{transform:translateY(0)}
+  .btn[disabled]{opacity:.5;cursor:wait}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line);box-shadow:none}
+  .btn.ghost:hover{background:rgba(122,46,46,.06)}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+
+  .result{
+    font-family:'Spectral',serif;white-space:pre-wrap;background:var(--ink);
+    color:#f2ead9;border-radius:4px;padding:24px;font-size:.98rem;line-height:1.62;
+    border:1px solid #000;box-shadow:0 18px 40px -28px #000;
+  }
+  .hint{color:var(--ink-soft);font-size:.9rem;font-style:italic;margin-top:14px}
+  .hidden{display:none}
+  .loader{display:flex;align-items:center;gap:12px;color:var(--ink-soft);font-style:italic}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);animation:pulse 1s infinite ease-in-out}
+  .dot:nth-child(2){animation-delay:.2s}.dot:nth-child(3){animation-delay:.4s}
+  .err{color:var(--accent);font-style:italic;margin-top:14px}
+  footer{text-align:center;margin-top:40px;color:var(--ink-soft);font-size:.82rem;font-style:italic}
+  footer code{font-family:ui-monospace,monospace;font-style:normal;background:var(--paper-2);padding:1px 6px;border-radius:3px}
+
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  @keyframes pulse{0%,100%{transform:scale(.6);opacity:.4}50%{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">RAG · LangGraph · Akademik</div>
+    <h1>Prompt'unu <em>akademikleştir</em></h1>
+    <p class="sub">Ne istediğini yaz; eksik kalanları sorar, en iyi tekniklerle yeniden kurar.</p>
+    <div class="rule"></div>
+  </header>
+
+  <!-- ADIM 1: ham prompt -->
+  <section id="step-input" class="card">
+    <div class="step-tag">Adım 1 — Ham istek</div>
+    <label class="field" for="prompt">Bir LLM'den ne yapmasını istiyorsun?</label>
+    <textarea id="prompt" placeholder="Örn: Tezimin tartışma bölümünü yazmama yardım et"></textarea>
+    <button class="btn" id="startBtn">Geliştir →</button>
+    <div id="startErr" class="err hidden"></div>
+  </section>
+
+  <!-- ADIM 2: sorular -->
+  <section id="step-questions" class="card hidden">
+    <div class="step-tag">Adım 2 — Birkaç soru</div>
+    <p class="hint" style="margin-top:0;margin-bottom:18px">
+      Daha iyi bir prompt kurabilmek için bunları yanıtla:</p>
+    <div id="questions"></div>
+    <button class="btn" id="answerBtn">Prompt'u oluştur →</button>
+    <div id="answerErr" class="err hidden"></div>
+  </section>
+
+  <!-- YÜKLENİYOR -->
+  <section id="step-loading" class="card hidden">
+    <div class="loader">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      <span id="loadingText">Analiz ediliyor…</span>
+    </div>
+  </section>
+
+  <!-- ADIM 3: sonuç -->
+  <section id="step-result" class="card hidden">
+    <div class="step-tag">Adım 3 — Gelişmiş prompt</div>
+    <div class="result" id="resultBox"></div>
+    <div class="row">
+      <button class="btn" id="copyBtn">Kopyala</button>
+      <button class="btn ghost" id="resetBtn">Yeniden başla</button>
+    </div>
+  </section>
+
+  <footer>
+    Backend çalışmıyorsa: <code>uvicorn app.api:create_app --factory --reload</code> ve <code>localhost:8000</code> aç.
+  </footer>
+</div>
+
+<script>
+  // Aynı origin'den servis edilirse bos kalir. Dosyayi dogrudan acarsan:
+  // const API = "http://localhost:8000";
+  const API = "";
+
+  let threadId = null;
+
+  const $ = (id) => document.getElementById(id);
+  const show = (id) => $(id).classList.remove("hidden");
+  const hide = (id) => $(id).classList.add("hidden");
+  const steps = ["step-input","step-questions","step-loading","step-result"];
+  const only = (id) => { steps.forEach(hide); show(id); };
+
+  async function post(path, body){
+    const r = await fetch(API + path, {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body)
+    });
+    if(!r.ok) throw new Error("Sunucu hatası ("+r.status+")");
+    return r.json();
+  }
+
+  function handle(data){
+    if(data.status === "questions"){
+      threadId = data.thread_id;
+      renderQuestions(data.questions);
+      only("step-questions");
+    } else {
+      $("resultBox").textContent = data.improved_prompt || "(boş)";
+      only("step-result");
+    }
+  }
+
+  function renderQuestions(qs){
+    const box = $("questions");
+    box.innerHTML = "";
+    qs.forEach((q,i)=>{
+      const div = document.createElement("div");
+      div.className = "q";
+      div.style.animationDelay = (i*0.08)+"s";
+      div.innerHTML = `<div class="qtext"><span class="qnum">${i+1}.</span>${q}</div>`;
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.dataset.q = q;
+      inp.placeholder = "Yanıtın…";
+      div.appendChild(inp);
+      box.appendChild(div);
+    });
+  }
+
+  $("startBtn").addEventListener("click", async ()=>{
+    const prompt = $("prompt").value.trim();
+    if(!prompt){ return; }
+    hide("startErr");
+    $("loadingText").textContent = "Analiz ediliyor…";
+    only("step-loading");
+    try{ handle(await post("/start", {prompt})); }
+    catch(e){ only("step-input"); $("startErr").textContent = e.message; show("startErr"); }
+  });
+
+  $("answerBtn").addEventListener("click", async ()=>{
+    const inputs = [...document.querySelectorAll("#questions input")];
+    const answers = inputs.map(i => `S: ${i.dataset.q}\nC: ${i.value.trim() || "(belirtilmedi)"}`).join("\n\n");
+    hide("answerErr");
+    $("loadingText").textContent = "Teknikler getiriliyor ve prompt yazılıyor…";
+    only("step-loading");
+    try{ handle(await post("/answer", {thread_id:threadId, answers})); }
+    catch(e){ only("step-questions"); $("answerErr").textContent = e.message; show("answerErr"); }
+  });
+
+  $("copyBtn").addEventListener("click", ()=>{
+    navigator.clipboard.writeText($("resultBox").textContent);
+    $("copyBtn").textContent = "Kopyalandı ✓";
+    setTimeout(()=>$("copyBtn").textContent="Kopyala", 1600);
+  });
+
+  $("resetBtn").addEventListener("click", ()=>{
+    threadId = null; $("prompt").value = ""; only("step-input");
+  });
+</script>
+</body>
+</html>
